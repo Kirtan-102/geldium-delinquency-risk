@@ -1,0 +1,2 @@
+# Optional: SHAP explanations for the tree-based challenger models (the logistic model needs nothing extra)
+shap>=0.44
