@@ -1,3 +1,31 @@
+## Problem Statement
+
+Geldium Finance is a credit card company that loses money when customers fall behind on payments. Collecting late is expensive and unpleasant for the customer. If the company knew early who is at risk, the Collections team could send a reminder or offer a payment plan before the account goes bad.
+
+**Goal:** predict which customers are likely to become delinquent, and explain why, in a way the Head of Collections can understand and trust.
+
+## Approach
+
+- **Task:** binary classification. The target is `Delinquent_Account` (1 = delinquent, 0 = not).
+- **Data:** 500 customers, 80 delinquent (16%). The rarity of delinquent customers means accuracy alone is misleading, so I use recall, precision, F1 and AUC.
+- **Pipeline:** data cleaning, missing-value handling (median imputation plus a "was missing" flag), feature engineering from monthly payment history, and a stratified train/test split (80/20).
+- **Models compared:** baseline, logistic regression (chosen for interpretability), decision tree, random forest and gradient boosting, using 5-fold cross-validation.
+- **No data leakage:** imputation and scaling are fitted inside the pipeline on training data only. The threshold is chosen on validation data, never on the test set.
+- **Responsible use:** a fairness audit (disparate impact, demographic parity, equalized odds), per-customer explanations, and a validation gate (AUC below 0.60 means FAIL, do not deploy).
+- **Deliverables:** reusable Python package, 4 notebooks, 14 automated tests, and a 6-page Streamlit dashboard.
+
+## Key Finding
+
+This dataset does not contain enough signal to predict delinquency. Cross-validated AUC is about 0.5 and test AUC is 0.39 (95% interval about 0.23 to 0.58, which includes 0.5, so no better than chance).
+
+I confirmed the pipeline itself is correct with control experiments: shuffled labels gave AUC 0.48, while data with a planted signal gave AUC 0.81. So the limitation is the data, not the code. The validation gate reports **FAIL**, and the model should not be used to treat real customers.
+
+**What I would do next:** confirm how the label is defined and timed, collect more and richer data (payment amounts, recent credit enquiries, employment stability), run a controlled pilot, re-validate with the same pipeline, then do fairness sign-off.
+
+*Built with AI-assisted development (Claude, Cursor). Dataset from the Tata iQ Forage job simulation, used for learning.*
+
+---
+
 # Geldium Delinquency Risk: modelling toolkit
 
 Python project for **Tata iQ × Geldium Finance**. It turns the *Predictive Model Plan* (`docs/`) into runnable code:
