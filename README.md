@@ -28,8 +28,6 @@ I confirmed the pipeline itself is correct with control experiments: shuffled la
 
 # Geldium Delinquency Risk: modelling toolkit
 
-![Dashboard screenshot](docs/dashboard.png)
-
 Python project for **Tata iQ × Geldium Finance**. It turns the *Predictive Model Plan* (`docs/`) into runnable code:
 EDA and training notebooks, a reusable Python package, command-line scripts, tests and a Streamlit dashboard for the Head of Collections.
 
@@ -40,6 +38,28 @@ EDA and training notebooks, a reusable Python package, command-line scripts, tes
 > the *data* is the limiting factor. Do not use scores to treat real customers differently until the gate passes.
 
 ---
+## Screenshots
+
+**Home**: key numbers and the validation gate result (FAIL)
+
+![Dashboard home](docs/dashboard.png)
+
+**EDA**: data quality, missing values and risk drivers
+
+![EDA page](docs/eda.png)
+
+**Model Performance**: model comparison, ROC curve and threshold explorer
+
+![Model performance](docs/model_performance.png)
+
+**Fairness**: disparate impact and parity checks by customer group
+
+![Fairness page](docs/fairness.png)
+
+**Explainability**: which factors push risk up or down
+
+![Explainability page](docs/explainability.png)
+![Explainability page](docs/explainability1.png)
 
 ## 1 · Quick start (VS Code)
 
@@ -182,3 +202,37 @@ scored = score(new_customers_df, with_reasons=True)
 1. Obtain richer data (recent credit activity, employment stability, payment amounts, more customers) and confirm how `Delinquent_Account` is defined and timed relative to the features.
 2. Re-run notebooks 03-04; proceed only if the gate reports `PASS`.
 3. Fairness sign-off with Compliance; pilot with human review; monitor drift monthly and re-validate quarterly.
+
+## 9 · Proposed collections workflow (design only, not deployed)
+
+The model currently fails the validation gate, so none of this is switched on. It describes how the toolkit would be used once richer data passes the gate.
+
+* **Risk tiers:** the model gives each customer a Low / Medium / High risk tier, combined with simple business rules.
+* **Supportive actions only:** reminders, payment plans or hardship support. Scores are never used for penalties.
+* **Human oversight:** automation is limited to routine reminders. People review high-risk, sensitive or complex cases before any significant action.
+* **Pilot first:** a small, time-limited pilot on one customer segment with a control group, and a success measure (for example, change in 30+ day delinquency versus the control group) agreed in advance.
+* **Guardrails:** a fairness audit before every release, a plain-language reason for each score, Compliance sign-off, and monthly drift monitoring with quarterly re-validation.
+* **Learning loop:** track repayment and engagement results, then retrain and re-run the validation gate on new data.
+
+## 10· Conclusion
+
+This project set out to predict which credit card customers are likely to become delinquent, so that a Collections team could offer help early.
+
+**What was delivered**
+* A complete, tested pipeline: data cleaning, feature engineering, model comparison, threshold selection, evaluation, fairness audit and explanations.
+* A reusable Python package, 4 notebooks, 14 automated tests and a 6-page Streamlit dashboard that a non-technical user can open.
+* A validation gate that decides, using clear rules, whether a model is safe to use.
+
+**What was found**
+* On this dataset (500 customers, 80 delinquent), the model performs no better than chance: cross-validated AUC is about 0.5, and the test-set interval includes 0.5.
+* Control experiments show the code is correct: shuffled labels give AUC 0.48, while data with a planted signal gives AUC 0.81. The limitation is the data, not the pipeline.
+
+**Decision**
+The validation gate reports **FAIL**, so the scores must not be used to treat real customers differently. Reporting this honestly is the correct outcome. Deploying a model with no predictive skill would cause harm.
+
+**What I learned**
+* Accuracy is misleading when only 16% of cases are positive, so recall, precision and AUC matter more.
+* Preventing data leakage (fitting imputation and scaling only on training data) is essential for trustworthy results.
+* A good project tests its own claims, including admitting when a model does not work.
+
+**Next steps:** richer data (payment amounts, recent credit enquiries, employment stability), confirmation of how the label is defined and timed, a controlled pilot, re-validation with the same pipeline, then fairness sign-off and ongoing monitoring.
