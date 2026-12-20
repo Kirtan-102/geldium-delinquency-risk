@@ -28,6 +28,8 @@ I confirmed the pipeline itself is correct with control experiments: shuffled la
 
 # Geldium Delinquency Risk: modelling toolkit
 
+![Dashboard screenshot](docs/dashboard.png)
+
 Python project for **Tata iQ × Geldium Finance**. It turns the *Predictive Model Plan* (`docs/`) into runnable code:
 EDA and training notebooks, a reusable Python package, command-line scripts, tests and a Streamlit dashboard for the Head of Collections.
 
